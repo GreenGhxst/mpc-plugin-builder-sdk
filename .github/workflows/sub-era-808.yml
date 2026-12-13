@@ -16,8 +16,12 @@ jobs:
           python-version: '3.12'
       - name: Build both MPC architectures and validate
         run: python tools/build.py plugins/SubEra808
+      - name: Test all 60 presets at three sample rates
+        run: |
+          c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/presets.cpp -ldl -o /tmp/sub-era-presets
+          /tmp/sub-era-presets
       - name: Run native MPC host simulation
-        run: .sdk-tools/host_sim plugins/SubEra808/build/native/sub-era-808.so test --seconds 3 --wav plugins/SubEra808/build/test.wav
+        run: .sdk-tools/host_sim plugins/SubEra808/build/native/sub-era-808.so test --notes 36,43,48 --seconds 3 --wav plugins/SubEra808/build/test.wav
       - name: Package
         run: python tools/package.py plugins/SubEra808
       - uses: actions/upload-artifact@v4
