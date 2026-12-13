@@ -14,6 +14,9 @@ using namespace mpc::dsp;
 enum P { Level, Attack, Decay, Sustain, Release, Drop, DropTime, Drive, Harmonics, Cutoff, Click, Glide, Tune,
     Wave1, Osc1, Wave2, Osc2, Oct2, Wave3, Osc3, Oct3, Sub, Layer, LayerTune, Mode, Rate, Mod, ModPitch, Low, Mid, High, Count };
 using Values=std::array<float,Count>;
+// Appended VST display-only parameter: existing sound indexes and factory values stay fixed.
+static constexpr int LampActivity=Count;
+static constexpr int LampFrames=17;
 struct Preset { const char* name; Values v; };
 static constexpr Preset presets[]={
     {"Miami Trunk", {83,2,2200,0,180,14,32,4,2,1600,5,0,0,0,100,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0}},
@@ -92,9 +95,11 @@ class SubEra808 : public mpc::Plugin {
     int control=0, current=-1, count=0;
     std::array<int,128> held{}, velocity{};
     bool samplePlaying=false;
+    float lampBrightness=0, lampPulse=0;
+    int lampHold=0;
     static mpc::PluginInfo info() {
         mpc::PluginInfo i; i.name="Trunk Candy";i.vendor="FlppaWave";i.uniqueId=MPC_FOURCC('T','k','8','S');
-        i.version=2300;i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
+        i.version=2400;i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     float pole(float hz) const {return 1-std::exp(-kTwoPi*std::min(hz,sr*.45f)/sr);}
     void loadLayer() {
@@ -138,6 +143,9 @@ class SubEra808 : public mpc::Plugin {
         if(!amp.isActive()){for(auto& o:osc)o.resetPhase();sub.resetPhase();click.resetPhase();lp=lo=hi=dc=0;vel=velTarget;}
         if(!legato){pitch=target;amp.noteOn();sweep=p[Drop];clickEnv=1;click.resetPhase();samplePos=0;samplePlaying=true;}
         control=0;
+        // Short, velocity-sensitive onset pulse; legato notes also light the car.
+        lampPulse=std::max(lampPulse,(.35f+.65f*std::min(v,127)/127.f)*p[Level]*.01f);
+        lampHold=std::max(1,int(sr*.075f));
     }
     void noteOff(int n){forget(n);if(n!=current)return;if(count){current=held[count-1];target=float(current);velTarget=.35f+.65f*velocity[current]/127.f;}else{current=-1;amp.noteOff();}}
     float distort(float x) const {
@@ -181,7 +189,31 @@ class SubEra808 : public mpc::Plugin {
         x*=amp.process()*vel*gain*modGain*.76f;dc+=(x-dc)*dcCoef;
         return std::clamp(sanitize(x-dc),-.98f,.98f);
     }
-    void render(mpc::ProcessContext& c,int a,int b){for(int j=a;j<b;++j){float x=tick();for(int ch=0;ch<c.numOutputs;++ch)c.outputs[ch][j]=x;}}
+    // Visual envelope follows held-note amplitude and velocity, with a short onset
+    // hold and a 35 ms fade after the last note-off. It is NOT an audio peak meter.
+    // No host callbacks, allocations, locks, or I/O here.
+    void advanceLamp(int frames) {
+        if(frames<=0)return;
+        float targetLight=0;
+        if(count>0) {
+            targetLight=amp.level()*vel*p[Level]*.01f;
+            if(lampHold>0) {
+                targetLight=std::max(targetLight,lampPulse);
+                lampHold=std::max(0,lampHold-frames);
+            }
+        } else {lampHold=0;lampPulse=0;}
+        const float fall=float(frames)/(sr*(count>0?.08f:.035f));
+        lampBrightness=std::clamp(std::max(targetLight,lampBrightness-fall),0.f,1.f);
+        if(lampHold==0)lampPulse=0;
+    }
+    void publishLamp() {
+        float v=std::round(lampBrightness*(LampFrames-1))/(LampFrames-1);
+        if(getNormalised(LampActivity)!=v)setNormalised(LampActivity,v);
+    }
+    void render(mpc::ProcessContext& c,int a,int b){
+        for(int j=a;j<b;++j){float x=tick();for(int ch=0;ch<c.numOutputs;++ch)c.outputs[ch][j]=x;}
+        advanceLamp(b-a);
+    }
 public:
     SubEra808():mpc::Plugin(info()){
         using namespace mpc;
@@ -200,11 +232,16 @@ public:
         addParam(choiceParam("mode","Drive Mode",{"Warm Tube","Tape","Soft Clip","Hard Clip","Bitcrush","Rage"},0));
         addParam(logParam("rate","LFO Rate",.05f,20,2,"Hz",2));addParam(floatParam("mod","LFO Amp",0,100,0,"%",0));addParam(floatParam("modpitch","LFO Pitch",0,12,0,"st",1));
         addParam(floatParam("low","Low EQ",-12,12,0,"dB",1));addParam(floatParam("mid","Mid EQ",-12,12,0,"dB",1));addParam(floatParam("high","High EQ",-12,12,0,"dB",1));
-        for(const auto& pr:presets)addProgram(pr.name,std::vector<float>(pr.v.begin(),pr.v.end()));
+        auto activity=floatParam("lamp_activity","Bass Activity",0,1,0,"",3);
+        activity.automatable=false;addParam(activity);
+        for(const auto& pr:presets) {
+            std::vector<float> values(pr.v.begin(),pr.v.end());
+            values.push_back(0);addProgram(pr.name,std::move(values));
+        }
         loadLayer();
     }
     void prepare(double rate,int) override {sr=std::isfinite(rate)?float(std::clamp(rate,8000.,192000.)):44100.f;for(auto& o:osc)o.setSampleRate(sr);sub.setSampleRate(sr);click.setSampleRate(sr);amp.setSampleRate(sr);smooth=onePoleCoeff(5,sr);settings();reset();}
-    void reset() override {amp.reset();count=0;current=-1;control=0;lp=lo=hi=dc=lfo=sweep=bend=clickEnv=0;gain=p[Level]*.01f;samplePlaying=false;}
+    void reset() override {amp.reset();count=0;current=-1;control=0;lp=lo=hi=dc=lfo=sweep=bend=clickEnv=0;gain=p[Level]*.01f;samplePlaying=false;lampBrightness=lampPulse=0;lampHold=0;publishLamp();}
     void process(mpc::ProcessContext& c) override {
         settings();int pos=0;
         for(int j=0;j<c.numMidiEvents;++j){const auto& e=c.midi[j];int at=std::clamp(e.sampleOffset,pos,c.numFrames);render(c,pos,at);pos=at;
@@ -213,7 +250,7 @@ public:
             else if(e.isController()&&e.controller()==120)reset();
             else if(e.isAllNotesOff()){count=0;current=-1;amp.noteOff();}
             else if(e.isPitchBend()){bend=std::clamp(e.pitchBend()/8192.f,-1.f,1.f)*2;control=0;}
-        }render(c,pos,c.numFrames);
+        }render(c,pos,c.numFrames);publishLamp();
     }
 };
 MPC_PLUGIN_ENTRY(SubEra808)

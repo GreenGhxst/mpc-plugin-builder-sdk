@@ -51,7 +51,8 @@ def metal(w, h, seed=24):
             p[x,y] = tuple(max(0,min(255,int(c*v))) for c in (231,197,148))
     return im
 
-def background(page, slots):
+def background(page, controls):
+    slots=len(controls)
     im = Image.new("RGB",(W,H), (10,9,8))
     d = ImageDraw.Draw(im)
     # Walnut end caps; slightly bevelled black outer enclosure.
@@ -72,7 +73,8 @@ def background(page, slots):
     d.text((1132,25),page,font=font(23),fill=AMBER,anchor="mt")
     d.text((1132,54),"60 FACTORY SOUNDS",font=font(13),fill=(220,178,100),anchor="mt")
     # Inset instrument glass surrounds every real parameter; no fake values.
-    for i in range(slots):
+    for i,ctl in enumerate(controls):
+        if ctl.param is None: continue
         row,col=divmod(i,4)
         x,y=g.SLOT_X[col],g.SLOT_Y[row]
         d.rounded_rectangle((x-4,y-4,x+g.SLOT_W+3,y+g.SLOT_H+3),radius=7,fill=(25,21,17),outline=(123,87,38),width=1)
@@ -80,7 +82,10 @@ def background(page, slots):
         d.line((x+8,y+2,x+g.SLOT_W-9,y+2),fill=(77,59,31))
     # Empty lower area on sparse pages gets a static rear-car emblem, not simulated controls.
     used_rows=(slots+3)//4
-    if used_rows<3:
+    if page=="BASS":
+        im.paste(car_frame(0).convert("RGB"),(340,106))
+        d=ImageDraw.Draw(im)
+    elif used_rows<3:
         y=435
         d.line((235,y+90,1045,y+90),fill=(83,56,25),width=2)
         for k in range(-5,6):
@@ -161,6 +166,60 @@ def slider(t,bipolar=False):
     d.line((x,5,x,30),fill=(255,229,177),width=2)
     return im
 
+
+# 17 vertically stacked frames, 600 x 236 each: total height 4012 (<4096).
+# The Image widget reads Parameter 31; no click/focus/automation binding.
+CAR_W,CAR_H,CAR_FRAMES=600,236,17
+def car_frame(t):
+    im=Image.new("RGB",(CAR_W,CAR_H),(5,7,6))
+    d=ImageDraw.Draw(im)
+    d.rounded_rectangle((1,1,598,234),radius=9,outline=(123,87,38),width=2)
+    d.text((300,8),"TRUNK AUDIO SYSTEM",font=font(18),fill=AMBER,anchor="mt")
+    d.line((32,117,568,117),fill=(43,32,13))
+    for j in range(-7,8):
+        d.line((300+j*28,112,300+j*75,232),fill=(55,38,16))
+    for y in (126,143,167,199,229):
+        d.line((14,y,585,y),fill=(49,36,16))
+    d.ellipse((105,175,495,211),fill=(0,0,0))
+    # Classic boxy coupe, rear elevation: roof, glass, decklid, bumper, tires.
+    d.rounded_rectangle((143,162,193,205),radius=9,fill=(14,13,12),outline=(56,51,42))
+    d.rounded_rectangle((407,162,457,205),radius=9,fill=(14,13,12),outline=(56,51,42))
+    outline=[(113,124),(131,103),(168,67),(202,55),(398,55),(432,67),(469,103),(487,124),(486,182),(114,182)]
+    d.polygon(outline,fill=(48,36,21),outline=GOLD,width=2)
+    d.polygon([(174,70),(207,62),(393,62),(426,70),(449,101),(151,101)],fill=(9,15,15),outline=(163,135,81),width=2)
+    d.line((180,75,420,75),fill=(69,76,63))
+    d.line((165,91,435,91),fill=(43,53,46))
+    d.polygon([(136,105),(464,105),(481,125),(119,125)],fill=(103,75,41),outline=GOLD,width=1)
+    for y in range(110,125):
+        v=0.8+0.2*math.sin((y-110)/15*math.pi)
+        d.line((132-(y-110)//2,y,468+(y-110)//2,y),fill=tuple(int(x*v) for x in (154,118,62)))
+    d.rounded_rectangle((116,126,484,169),radius=4,fill=(16,14,11),outline=(143,111,64),width=2)
+    # Red light bloom is composited under crisp lenses and never baked into the parameter labels.
+    glow=Image.new("RGB",im.size);gd=ImageDraw.Draw(glow)
+    for x in (145,371):
+        gd.rounded_rectangle((x-4,131,x+84,164),radius=9,fill=(round(190*t),round(27*t),round(3*t)))
+    glow=glow.filter(ImageFilter.GaussianBlur(12))
+    from PIL import ImageChops
+    im=ImageChops.add(im,glow);d=ImageDraw.Draw(im)
+    for x in (145,371):
+        d.rounded_rectangle((x,135,x+84,159),radius=3,fill=(42,13,8),outline=(152,116,70),width=2)
+        for k in range(5):
+            r=round(65+190*t);g0=round(11+62*t);b=round(4+17*t)
+            d.rounded_rectangle((x+4+k*16,139,x+17+k*16,155),radius=1,fill=(r,g0,b))
+            d.line((x+5+k*16,140,x+16+k*16,140),fill=(round(111+144*t),round(26+104*t),round(10+32*t)))
+    d.rectangle((243,133,357,164),fill=(13,12,10),outline=(118,93,58))
+    d.text((300,139),"FLPPA",font=font(17),fill=GOLD,anchor="mt")
+    d.rounded_rectangle((112,170,488,182),radius=3,fill=(157,136,99),outline=(234,201,145),width=1)
+    d.line((125,177,475,177),fill=(59,48,35),width=2)
+    d.text((300,216),"BASS ACTIVITY  /  EXPERIMENTAL",font=font(13),fill=(199,149,75),anchor="mt")
+    return im.convert("RGBA")
+def car_strip():
+    strip=Image.new("RGBA",(CAR_W,CAR_H*CAR_FRAMES))
+    for i in range(CAR_FRAMES):
+        strip.paste(car_frame(i/(CAR_FRAMES-1)),(0,i*CAR_H))
+    strip.save(OUT/"car-activity.png",optimize=True)
+
+
 def make_skin():
     params=g.load_params(str(PROJECT/"build"/"params.json"))
     pages,style,_,_,_,groups=g.load_ui(str(PROJECT/"ui.json"),g.ParamTable(params))
@@ -175,10 +234,11 @@ def make_skin():
     filmstrip("fader_h_uni.png",(248,36),lambda t:slider(t))
     filmstrip("fader_h_bi.png",(248,36),lambda t:slider(t,True))
     assets={n:(n+".png",FRAMES,size) for n,size in [("knob_uni",(90,90)),("knob_bi",(90,90)),("fader_h_uni",(248,36)),("fader_h_bi",(248,36))]}
+    car_strip()
     # Gauge widgets keep SDK's real parameter binding and native touch actions.
     for pg in pages:
         pg.background="dash-"+pg.name.lower()+".png"
-        background(pg.name,len(pg.controls))
+        background(pg.name,pg.controls)
     tui=g.build_tui(pages,params,style,None,FRAMES,assets,groups)
     def get(obj,key):
         return next(v for k,v in obj if k==key)
@@ -200,6 +260,11 @@ def make_skin():
             name=get(cd,"name")
             if name in gauge_names:
                 setkey(cd,"type","dashGauge")
+        if pg.name=="BASS":
+            activity=next(p for p in params if p.name=="Bass Activity")
+            assert activity.index==31
+            data=g.obj(("version",2),("imageType","FilmStrip"),("colour","0"),("image","car-activity.png"),("numFrames",CAR_FRAMES),("handleName",activity.handle),("animated",False))
+            children.insert(0,g.entry("Bass-reactive car","Image",data,"340 106 600 236","No","Show","Always"))
         bound.update(c.param.index for c in pg.controls if c.param is not None)
     assert len(bound)==31, "All 31 parameters must remain accessible"
     (OUT/"TUI.json").write_text(g.dump_json(tui)+"\n",encoding="utf-8")
@@ -213,9 +278,12 @@ def make_skin():
             assert im.size==(w,h*n)
     with Image.open(OUT/"gauge.png") as im:
         assert im.size==(90,90*FRAMES)
+    with Image.open(OUT/"car-activity.png") as im:
+        assert im.size==(CAR_W,CAR_H*CAR_FRAMES)
+        assert im.crop((0,0,CAR_W,CAR_H)).tobytes()!=im.crop((0,(CAR_FRAMES-1)*CAR_H,CAR_W,CAR_FRAMES*CAR_H)).tobytes()
     # Verify the skin has all six tabs, and gauge handles are real.
     assert len(get(page_data,"tabs"))==6
-    print("Built six functional retro pages, 31 parameters, 61-frame gauges/knobs/faders")
+    print("Built six retro pages, 31 sound parameters, 61-frame gauges/knobs/faders, 17-frame reactive car")
 
 if __name__=="__main__":
     make_skin()

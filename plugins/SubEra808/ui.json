@@ -19,16 +19,20 @@
           "param": "Drive",
           "widget": "knob"
         },
+        "empty",
+        "empty",
         {
           "param": "Cutoff",
           "widget": "knob"
         },
         {
-          "param": "Level",
+          "param": "Sub Level",
           "widget": "fader"
         },
+        "empty",
+        "empty",
         {
-          "param": "Sub Level",
+          "param": "Level",
           "widget": "fader"
         },
         {
@@ -49,41 +53,21 @@
           "widget": "fader"
         },
         {
-          "param": "Osc1 Wave",
+          "param": "Attack",
+          "widget": "fader"
+        },
+        {
+          "param": "Release",
+          "widget": "fader"
+        },
+        {
+          "param": "Drive Mode",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "Osc1 Level",
-          "widget": "fader"
-        },
-        {
-          "param": "Osc2 Wave",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "Osc2 Level",
-          "widget": "fader"
-        },
-        {
-          "param": "Osc2 Tune",
-          "widget": "knob",
-          "polarity": "bipolar"
-        },
-        {
-          "param": "Osc3 Wave",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "Osc3 Level",
-          "widget": "fader"
-        },
-        {
-          "param": "Osc3 Tune",
-          "widget": "knob",
-          "polarity": "bipolar"
+          "param": "Harmonics",
+          "widget": "knob"
         }
       ]
     },
@@ -195,6 +179,31 @@
         {
           "param": "Sub Level",
           "widget": "fader"
+        },
+        {
+          "param": "Osc1 Wave",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Osc2 Wave",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Osc3 Wave",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Osc2 Tune",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Osc3 Tune",
+          "widget": "knob",
+          "polarity": "bipolar"
         }
       ]
     },

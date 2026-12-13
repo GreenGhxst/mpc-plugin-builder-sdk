@@ -26,6 +26,10 @@ jobs:
         run: |
           c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/presets.cpp -ldl -o /tmp/sub-era-presets
           /tmp/sub-era-presets
+      - name: Test reactive taillights and sound invariance
+        run: |
+          c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/taillights.cpp -ldl -o /tmp/trunk-taillights
+          /tmp/trunk-taillights
       - name: Run native MPC host simulation
         run: .sdk-tools/host_sim plugins/SubEra808/build/native/trunk-candy.so test --notes 36,43,48 --seconds 3 --wav plugins/SubEra808/build/test.wav
       - name: Render all 60 factory audio previews

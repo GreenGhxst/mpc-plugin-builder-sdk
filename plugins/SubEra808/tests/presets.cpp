@@ -8,7 +8,8 @@
 int main() {
     SubEra808 synth;
     assert(synth.numPrograms()==60);
-    assert(synth.numParams()==Count);
+    assert(synth.numParams()==Count+1);
+    assert(!synth.param(LampActivity).automatable);
     std::set<std::string> names;
     for(int pr=0;pr<synth.numPrograms();++pr) {
         assert(names.insert(synth.programName(pr)).second);
@@ -31,8 +32,10 @@ int main() {
                 }
             }
             assert(peak>.001f);
+            assert(synth.getNormalised(LampActivity)>=0 && synth.getNormalised(LampActivity)<=1);
             auto panic=mpc::MidiEvent::cc(0,120,0);ctx.midi=&panic;ctx.numMidiEvents=1;
             synth.process(ctx);for(float x:l)assert(x==0);
+            assert(synth.getNormalised(LampActivity)==0);
         }
     }
     std::cout<<"60 programs / 180 render smoke checks passed\n";
