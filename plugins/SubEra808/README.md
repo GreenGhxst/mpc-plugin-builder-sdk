@@ -45,3 +45,21 @@ The build workflow renders all 60 actual factory patches from the instrument sou
 ## Experimental reactive dashboard (v2.4)
 
 The BASS car image is a 17-frame non-focusable SDK Image film strip bound to appended non-automatable VST parameter 31 (`lamp_activity`). The 31 original sound parameters and 60 preset values are unchanged. MIDI note velocity and held-note amplitude drive a brief onset pulse and a short fade on final note-off; panic/reset clear the lights. No host callbacks, automation events or screen rebuilds are sent by the audio thread. The SDK persists parameter values in chunks, but playback/reset overwrites this display-only value. Hardware must confirm whether the MPC polls plugin-driven parameter changes; if it does not, the unlit car remains visible. The gauges are parameter-position indicators, not live peak meters. A hardware test must verify short notes, velocity, legato, release, idle, preset recall, CPU and Q-Links. Do not advertise reactive lights as hardware-verified yet.
+
+## Reference Artwork Edition (v2.4, skin-only variant)
+
+The approved 1536 x 864 concept JPEG and its reproducible skin patcher are in `reference/`. CI builds and tests the unchanged v2.4 instrument, packages the baseline, verifies the two source checksums, applies the reference artwork, then runs the SDK validator on the extracted final plugin. The separate `trunk-candy-reference-edition-mpc` artifact contains the installable reference ZIP and offline dashboard preview. The baseline artifact remains a rollback option; do not install both variants simultaneously because they share vendor, name and UID.
+
+Reproduce after the build and package steps above, from the SDK root:
+
+```sh
+cd plugins/SubEra808
+sha256sum -c reference/SHA256SUMS
+mkdir -p build/reference-edition
+python reference/trunk_reference_skin.py reference/approved-reference.jpg dist/trunk-candy-2.4.0-mpc.zip build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
+cd ../..
+python -m zipfile -e plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip plugins/SubEra808/build/reference-edition/unpacked
+python tools/validate.py "plugins/SubEra808/build/reference-edition/unpacked/FlppaWave - VST - Trunk Candy" --params plugins/SubEra808/build/params.json
+```
+
+The reference layout has 14 editable BASS controls and the original car artwork with 17 intensity frames. All 31 sound parameters and six tabs remain accessible, and the two ARM shared libraries, manifest and version file are checked byte-for-byte against the baseline. The display uses real parameter bindings and host preset selection, not baked-in mock values. Q-Link bank rectangles may overlap in the free-position dashboard; validate on hardware. The offline preview is not a physical MPC screenshot. The host's native fonts and polling of the non-automatable taillight parameter remain hardware-dependent. No public release or main branch merge is implied by this development build.

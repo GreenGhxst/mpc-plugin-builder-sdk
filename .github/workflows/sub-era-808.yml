@@ -38,6 +38,23 @@ jobs:
           /tmp/trunk-candy-render plugins/SubEra808/build/audition
       - name: Package
         run: python tools/package.py plugins/SubEra808
+      - name: Verify reference source and generate exact artwork edition
+        run: |
+          cd plugins/SubEra808
+          sha256sum -c reference/SHA256SUMS
+          mkdir -p build/reference-edition
+          python reference/trunk_reference_skin.py reference/approved-reference.jpg dist/trunk-candy-2.4.0-mpc.zip build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
+      - name: Validate final reference skin with SDK
+        run: |
+          python -m zipfile -e plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip plugins/SubEra808/build/reference-edition/unpacked
+          python tools/validate.py "plugins/SubEra808/build/reference-edition/unpacked/FlppaWave - VST - Trunk Candy" --params plugins/SubEra808/build/params.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trunk-candy-reference-edition-mpc
+          path: |
+            plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip
+            plugins/SubEra808/build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: trunk-candy-mpc
