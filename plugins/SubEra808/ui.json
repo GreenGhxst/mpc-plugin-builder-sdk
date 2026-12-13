@@ -1,9 +1,19 @@
 {
-  "kit": "amber",
+  "kit": {
+    "theme": "amber",
+    "accent": "ffd9b365"
+  },
+  "style": {
+    "background": "ff191311",
+    "accent": "ffd9b365",
+    "text": "fff8eedc",
+    "muted": "ffc1a585"
+  },
   "qlinkGroups": "rows",
   "pages": [
     {
-      "name": "SYNTH",
+      "name": "BASS",
+      "background": "dashboard.png",
       "controls": [
         {
           "param": "Osc1 Wave",
@@ -25,7 +35,8 @@
         },
         {
           "param": "Osc2 Tune",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Osc3 Wave",
@@ -38,28 +49,73 @@
         },
         {
           "param": "Osc3 Tune",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Sub Level",
           "widget": "fader"
         },
         {
-          "param": "Harmonics",
-          "widget": "knob"
+          "param": "Level",
+          "widget": "fader"
+        },
+        "empty",
+        "empty",
+        {
+          "widget": "text",
+          "text": "TRUNK CANDY"
         },
         {
+          "widget": "text",
+          "text": "FlppaWave"
+        },
+        {
+          "widget": "text",
+          "text": "60 FACTORY SOUNDS"
+        },
+        "empty"
+      ]
+    },
+    {
+      "name": "SLIDE",
+      "background": "dashboard.png",
+      "controls": [
+        {
           "param": "Tune",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Glide",
           "widget": "knob"
-        }
+        },
+        {
+          "param": "Pitch Drop",
+          "widget": "knob"
+        },
+        {
+          "param": "Drop Time",
+          "widget": "knob"
+        },
+        {
+          "widget": "text",
+          "text": "TRUNK CANDY"
+        },
+        {
+          "widget": "text",
+          "text": "FlppaWave"
+        },
+        {
+          "widget": "text",
+          "text": "60 FACTORY SOUNDS"
+        },
+        "empty"
       ]
     },
     {
       "name": "SHAPE",
+      "background": "dashboard.png",
       "controls": [
         {
           "param": "Attack",
@@ -78,25 +134,107 @@
           "widget": "fader"
         },
         {
-          "param": "Pitch Drop",
-          "widget": "knob"
-        },
-        {
-          "param": "Drop Time",
-          "widget": "knob"
-        },
-        {
           "param": "Click",
           "widget": "knob"
         },
         {
           "param": "Level",
           "widget": "fader"
-        }
+        },
+        "empty",
+        "empty",
+        {
+          "widget": "text",
+          "text": "TRUNK CANDY"
+        },
+        {
+          "widget": "text",
+          "text": "FlppaWave"
+        },
+        {
+          "widget": "text",
+          "text": "60 FACTORY SOUNDS"
+        },
+        "empty"
       ]
     },
     {
-      "name": "SAMPLER",
+      "name": "DRIVE",
+      "background": "dashboard.png",
+      "controls": [
+        {
+          "param": "Drive Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Harmonics",
+          "widget": "knob"
+        },
+        {
+          "param": "Level",
+          "widget": "fader"
+        },
+        {
+          "widget": "text",
+          "text": "TRUNK CANDY"
+        },
+        {
+          "widget": "text",
+          "text": "FlppaWave"
+        },
+        {
+          "widget": "text",
+          "text": "60 FACTORY SOUNDS"
+        },
+        "empty"
+      ]
+    },
+    {
+      "name": "TONE",
+      "background": "dashboard.png",
+      "controls": [
+        {
+          "param": "Cutoff",
+          "widget": "knob"
+        },
+        {
+          "param": "Low EQ",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Mid EQ",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "High EQ",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "widget": "text",
+          "text": "TRUNK CANDY"
+        },
+        {
+          "widget": "text",
+          "text": "FlppaWave"
+        },
+        {
+          "widget": "text",
+          "text": "60 FACTORY SOUNDS"
+        },
+        "empty"
+      ]
+    },
+    {
+      "name": "TRUNK",
+      "background": "dashboard.png",
       "controls": [
         {
           "param": "Layer Level",
@@ -104,19 +242,9 @@
         },
         {
           "param": "Layer Tune",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
-        {
-          "widget": "empty"
-        },
-        {
-          "widget": "empty"
-        }
-      ]
-    },
-    {
-      "name": "MOD",
-      "controls": [
         {
           "param": "LFO Rate",
           "widget": "knob"
@@ -129,46 +257,22 @@
           "param": "LFO Pitch",
           "widget": "knob"
         },
+        "empty",
+        "empty",
+        "empty",
         {
-          "widget": "empty"
-        }
-      ]
-    },
-    {
-      "name": "FX",
-      "controls": [
-        {
-          "param": "Drive Mode",
-          "widget": "knob",
-          "overlay": "menu"
+          "widget": "text",
+          "text": "TRUNK CANDY"
         },
         {
-          "param": "Drive",
-          "widget": "knob"
+          "widget": "text",
+          "text": "FlppaWave"
         },
         {
-          "param": "Cutoff",
-          "widget": "knob"
+          "widget": "text",
+          "text": "60 FACTORY SOUNDS"
         },
-        {
-          "param": "Level",
-          "widget": "fader"
-        },
-        {
-          "param": "Low EQ",
-          "widget": "knob"
-        },
-        {
-          "param": "Mid EQ",
-          "widget": "knob"
-        },
-        {
-          "param": "High EQ",
-          "widget": "knob"
-        },
-        {
-          "widget": "empty"
-        }
+        "empty"
       ]
     }
   ]

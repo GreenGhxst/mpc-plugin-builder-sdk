@@ -1,4 +1,4 @@
-name: SUB ERA 808 MPC build
+name: Trunk Candy MPC build
 on:
   push:
     branches: [sub-era-808-v2]
@@ -21,13 +21,22 @@ jobs:
           c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/presets.cpp -ldl -o /tmp/sub-era-presets
           /tmp/sub-era-presets
       - name: Run native MPC host simulation
-        run: .sdk-tools/host_sim plugins/SubEra808/build/native/sub-era-808.so test --notes 36,43,48 --seconds 3 --wav plugins/SubEra808/build/test.wav
+        run: .sdk-tools/host_sim plugins/SubEra808/build/native/trunk-candy.so test --notes 36,43,48 --seconds 3 --wav plugins/SubEra808/build/test.wav
+      - name: Render all 60 factory audio previews
+        run: |
+          c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/render.cpp -ldl -o /tmp/trunk-candy-render
+          /tmp/trunk-candy-render plugins/SubEra808/build/audition
       - name: Package
         run: python tools/package.py plugins/SubEra808
       - uses: actions/upload-artifact@v4
         with:
-          name: sub-era-808-mpc
+          name: trunk-candy-mpc
           path: |
             plugins/SubEra808/dist/*.zip
             plugins/SubEra808/build/test.wav
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trunk-candy-60-audio-previews
+          path: plugins/SubEra808/build/audition/
           if-no-files-found: error
