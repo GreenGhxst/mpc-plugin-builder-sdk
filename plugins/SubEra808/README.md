@@ -1,4 +1,4 @@
-# Trunk Candy by FlppaWave v2.4 — development source
+# Trunk Candy by FlppaWave v2.5 — development source
 
 Native standalone MPC instrument for MPC OS 3.10.1+ with External Plugin Support enabled. Manufacturer FlppaWave; UID Tk8S retained for continuity. This changes the MPC installation folder and displayed vendor/name; old development projects may need to reselect the instrument. Original genre-inspired synthesis; no samples from commercial music or copied Initial Audio assets.
 
@@ -56,10 +56,14 @@ Reproduce after the build and package steps above, from the SDK root:
 cd plugins/SubEra808
 sha256sum -c reference/SHA256SUMS
 mkdir -p build/reference-edition
-python reference/trunk_reference_skin.py reference/approved-reference.jpg dist/trunk-candy-2.4.0-mpc.zip build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
+python reference/trunk_reference_skin.py reference/approved-reference.jpg dist/trunk-candy-2.5.0-mpc.zip build/reference-edition/Trunk-Candy-v2.5-reference-edition-MPC.zip build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
 cd ../..
-python -m zipfile -e plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip plugins/SubEra808/build/reference-edition/unpacked
+python -m zipfile -e plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.5-reference-edition-MPC.zip plugins/SubEra808/build/reference-edition/unpacked
 python tools/validate.py "plugins/SubEra808/build/reference-edition/unpacked/FlppaWave - VST - Trunk Candy" --params plugins/SubEra808/build/params.json
 ```
 
 The reference layout has 14 editable BASS controls and the original car artwork with 17 intensity frames. All 31 sound parameters and six tabs remain accessible, and the two ARM shared libraries, manifest and version file are checked byte-for-byte against the baseline. The display uses real parameter bindings and host preset selection, not baked-in mock values. Q-Link bank rectangles may overlap in the free-position dashboard; validate on hardware. The offline preview is not a physical MPC screenshot. The host's native fonts and polling of the non-automatable taillight parameter remain hardware-dependent. No public release or main branch merge is implied by this development build.
+
+## MPC X SE hardware corrective candidate v2.5
+
+The default reference edition keeps the original car statically illuminated because hardware 3.10.1 did not refresh the non-automatable activity handle. Do not advertise live taillights as working. The source retains the experimental animation and generator option `--experimental-lamps` (after preview path). Main gauges use native ColourBar sliders and native values; secondary gauges and the distortion selector use native SDK slider widgets. Curved artwork is a dim decorative scale, not telemetry. Distortion mode needs Drive above zero; for an audible comparison set Drive to 80–95%. Six mode algorithms are independently regression-tested. MIDI now counts paired overlapping same-pitch note-ons, retriggers same-note attacks, restores a decayed held note and applies a 2 ms transition blend. Factory parameter values are unchanged; retrigger audio is intentionally changed. A custom WAV is loaded on instrument creation from Content/Layer.wav, with an INT/WAV indicator on Layer Level. The SDK does not expose a supported on-device file picker; the Content folder contains installation instructions. Hardware retest is mandatory.

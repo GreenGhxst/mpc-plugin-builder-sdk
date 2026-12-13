@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch the successful Trunk Candy v2.4 package with the supplied reference artwork.
+"""Patch the successful Trunk Candy v2.5 package with the supplied reference artwork.
 Does not modify the synthesizer binaries or preset data. Preserves duplicate VST skin
 JSON keys (notably overlay versions). Requires Pillow. Output is a skin-only variant.
 Usage: python trunk_reference_skin.py REFERENCE.jpg BUILD_ARTIFACT.zip OUTPUT.zip [PREVIEW.png]
@@ -150,15 +150,26 @@ for i,frame in enumerate(knobframes):strip.paste(frame,(0,i*72))
 png('reference-gold-knob.png',strip)
 # Custom controls use original SDK actions, parameter bindings and focus mechanism.
 children=[]; layouts={}; preview_items=[]
-car_entry=copy.deepcopy(oldchildren[0]);car_entry['componentData']['data']['image']='reference-car-activity.png';car_entry['bounds']['bounds']='327 248 453 98';children.append(car_entry)
+# MPC X SE 3.10.1 did not refresh the plugin-driven activity parameter.
+# Default to the original illuminated car as a static background; never fake a pulse.
+# Optional diagnostic variant retains the real parameter-driven Image.
+experimental='--experimental-lamps' in sys.argv[5:]
+if experimental:
+    car_entry=copy.deepcopy(oldchildren[0]);car_entry['componentData']['data']['image']='reference-car-activity.png';car_entry['bounds']['bounds']='327 248 453 98';children.append(car_entry)
+else:
+    bg.paste(lamps[11],(327,248));png('reference-bass.png',bg)
 def add(n,rect,typ,content):
     x,y,w,h=rect; name='reference_'+n.lower().replace(' ','_'); newdef(name,typ,w,h,content)
     e=copy.deepcopy(controls[n]);e['componentData']['type']=name;e['bounds']['bounds']=rectstr(rect);children.append(e);layouts[n]=rect
     return e
 for n,k,x,w in [('Drive','drive',101,200),('Cutoff','filter',798,185),('Level','level',1009,182)]:
     # Compact display value at foot, separate from illuminated arc. Accurate native values.
-    add(n,(x,176,w,236),'knobUni',[knob((5,25,151,185),'ref-'+k+'-arc.png',frames),label((40,170,w-42,65),32)])
-    preview_items.append((n,'arc',k,(x+5,201), (x+40,346,w-42,65),32))
+    # Native MPC ColourBar rather than a frozen custom film-strip widget.
+    # Preserve the curved arc as a dim, non-data-bearing scale ornament.
+    bg.paste(arc_frames[k][0],(x+5,201),arc_frames[k][0]);png('reference-bass.png',bg)
+    native=entry('meter','Slider',{'version':2,'sliderType':'ColourBar','direction':'Vertical','backgroundColour':'ff142114','outlineColour':'ff637548','valueColour':'ff85df56','isBipolar':False,'handleName':'Data'},(w-34,32,22,130))
+    add(n,(x,176,w,236),'knobUni',[native,label((22,170,w-24,65),32)])
+    preview_items.append((n,'nativebar',k,(x+w-34,208), (x+22,346,w-24,65),32))
 # Native ValueSlider allows touch-dragging the value; double-tap opens existing overlay.
 def digital(n,rect,size=30,template='knobUni'):
     x,y,w,h=rect
@@ -170,16 +181,20 @@ def digital(n,rect,size=30,template='knobUni'):
     preview_items.append((n,'value',None,None,(x,y,w,h),size))
 digital('Tune',(344,199,193,43),35,'knobBi');digital('Pitch Drop',(561,199,196,43),35)
 for n,x in [('Glide',342),('Harmonics',456),('Sub Level',568)]:digital(n,(x,371,95,34),24)
-digital('Drive Mode',(84,492,205,58),26,'knobUniMenu')
+# Use the standard SDK slider/menu mechanism for the six-choice distortion selector.
+mode_entry=entry('drive choice','Slider',{'version':1,'handleName':'Data'},(5,1,195,56))
+add('Drive Mode',(84,492,205,58),'nativeDriveMode',[mode_entry])
+preview_items.append(('Drive Mode','value',None,None,(84,492,205,58),22))
+assert any(x['key']=='Parameter 24' and len(x['value'])==6 for x in page['replacementStrings'])
 for n,x in [('Attack',329),('Release',423),('Drop Time',742),('Click',844)]:
     add(n,(x,474,75,102),'knobUni',[knob((1,1,72,72),'reference-gold-knob.png',41),label((0,74,75,24),18,'ff24180d')]);preview_items.append((n,'dial',None,(x+1,475),(x,548,75,24),18))
 # SDK fader strip has fixed native dimensions; use a fitted 180x36 film strip.
-fader=Image.open(io.BytesIO(files[skin+'fader_h_uni.png'])).convert('RGBA'); assert fader.height%61==0
-fstrip=Image.new('RGBA',(180,36*61));faderframes=[]
-for i in range(61):
-    frame=fader.crop((0,i*fader.height//61,fader.width,(i+1)*fader.height//61)).resize((180,36),Image.Resampling.LANCZOS);faderframes.append(frame);fstrip.paste(frame,(0,36*i))
+fader=Image.open(io.BytesIO(files[skin+'fader_h_uni.png'])).convert('RGBA'); assert fader.height%41==0
+fstrip=Image.new('RGBA',(180,36*41));faderframes=[]
+for i in range(41):
+    frame=fader.crop((0,i*fader.height//41,fader.width,(i+1)*fader.height//41)).resize((180,36),Image.Resampling.LANCZOS);faderframes.append(frame);fstrip.paste(frame,(0,36*i))
 png('reference-fader.png',fstrip)
-add('Decay',(523,474,185,102),'faderUni',[knob((2,22,180,36),'reference-fader.png',61,'Horizontal'),label((0,61,185,32),24,'ff24180d')]);preview_items.append(('Decay','fader',None,(525,496),(523,535,185,32),24))
+add('Decay',(523,474,185,102),'faderUni',[knob((2,22,180,36),'reference-fader.png',41,'Horizontal'),label((0,61,185,32),24,'ff24180d')]);preview_items.append(('Decay','fader',None,(525,496),(523,535,185,32),24))
 assert set(layouts)==set(controls), (set(controls)-set(layouts))
 tab['componentDefinition']['componentsData']=children
 for k in ('focussed','unfocussed'):tab['componentDefinition']['backgroundData'][k]['image']='reference-bass.png'
@@ -214,7 +229,7 @@ def walk(node):
 walk(tui)
 for name in checked:
     with Image.open(io.BytesIO(files[skin+name])) as pic:pic.verify()
-for name,w,h,n in [('reference-car-activity.png',453,98,17),('reference-gold-knob.png',72,72,41),('reference-fader.png',180,36,61)]+[('ref-'+x+'-arc.png',151,185,17) for x in arc_specs]:
+for name,w,h,n in [('reference-car-activity.png',453,98,17),('reference-gold-knob.png',72,72,41),('reference-fader.png',180,36,41)]+[('ref-'+x+'-arc.png',151,185,17) for x in arc_specs]:
     pic=Image.open(io.BytesIO(files[skin+name]));assert pic.size==(w,h*n);assert pic.crop((0,0,w,h)).tobytes()!=pic.crop((0,h*(n-1),w,h*n)).tobytes(),name
 sound=set()
 for t in page['tabs']:
@@ -226,7 +241,7 @@ assert sound==set(range(31)),sound
 with zipfile.ZipFile(io.BytesIO(raw)) as old:
     for n in files:
         if n.endswith(('.so','plugin.json','version.xml')):assert files[n]==old.read(n),n
-note='''Trunk Candy v2.4 — Reference Artwork Edition (skin-only variant)\nUses the original v2.4 tested binaries, with new packaged skin artwork and Q-Link layout.\nThe 60 presets and all 31 sound controls are unchanged. The original reference photo\nwas cropped to the MPC tab area; mock values and unsupported buttons were replaced.\nTap a control to select its Q-Link bank, double-tap/Enter to open native editor.\nMain gauges show parameter positions, not live audio level. Car taillight refresh\nis experimental on physical MPC. Use the native MPC preset selector.\nThe package has passed offline asset/binding/geometry checks only; physical rendering\nand custom layout are not yet verified. Back up existing plugin before replacing it.\n'''
+note='''Trunk Candy v2.5 — Reference Artwork Edition (skin-only variant)\nUses the original v2.5 tested binaries, with new packaged skin artwork and Q-Link layout.\nThe 60 presets and all 31 sound controls are unchanged. The original reference photo\nwas cropped to the MPC tab area; mock values and unsupported buttons were replaced.\nTap a control to select its Q-Link bank, double-tap/Enter to open native editor.\nMain gauges use native parameter sliders, not live audio level. The default car is static\nbecause MPC X SE OS 3.10.1 did not refresh the experimental activity binding. Use the native MPC preset selector.\nThe package has passed offline asset/binding/geometry checks only; physical rendering\nand custom layout are not yet verified. Back up existing plugin before replacing it.\n'''
 files['REFERENCE-SKIN-NOTES.txt']=note.encode()
 with zipfile.ZipFile(OUTPUT,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
     for n,b in files.items():z.writestr(n,b)
@@ -239,7 +254,9 @@ if PREVIEW:
         v,norm=vals[n]
         if kind=='arc':p.alpha_composite(arc_frames[key][round(norm*(frames-1))],pos)
         elif kind=='dial':p.alpha_composite(knobframes[round(norm*40)],pos)
-        elif kind=='fader':p.alpha_composite(faderframes[round(norm*60)],pos)
+        elif kind=='fader':p.alpha_composite(faderframes[round(norm*40)],pos)
+        elif kind=='nativebar':
+            x,y=pos;d=ImageDraw.Draw(p);d.rectangle((x,y,x+21,y+129),fill=(20,33,20),outline=(99,117,72));d.rectangle((x+2,y+129-round(125*norm),x+19,y+127),fill=(133,223,86)) if norm>.02 else None
         x,y,w,h=lb;d=ImageDraw.Draw(p);txt(d,(x+w//2,y+h//2),v,size,(39,25,14) if kind in ('dial','fader') else AMBER)
     # Host chrome is explicitly approximate, not a hardware screenshot.
     screen=Image.new('RGB',(1280,800),(20,20,20));screen.paste(p.convert('RGB'),(0,110));sd=ImageDraw.Draw(screen)
@@ -247,7 +264,7 @@ if PREVIEW:
     for i,t in enumerate(page['tabs']):
         x=i*213;sd.rectangle((x,739,x+212,799),fill=(75,52,27) if i==0 else (34,33,31),outline=(74,68,60));txt(sd,(x+106,770),t['tabName'],20,AMBER if i==0 else (210,210,210))
     screen.save(PREVIEW)
-print('PASS: all 31 sound parameters, 14 main controls, six tabs, 17-frame car, all referenced images, original binaries and manifest, ZIP CRC')
+print('PASS: all 31 sound parameters, 14 main controls, six tabs, 17-frame car assets, all referenced images, original binaries and manifest, ZIP CRC')
 print('Output',OUTPUT,'bytes',OUTPUT.stat().st_size)
 for n in files:
     if n.endswith('.so'):print(n,hashlib.sha256(files[n]).hexdigest())

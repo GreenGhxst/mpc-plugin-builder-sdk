@@ -93,13 +93,16 @@ class SubEra808 : public mpc::Plugin {
     float dropCoef=0,clickCoef=0,glideCoef=1,smooth=1,filterCoef=1,lowCoef=1,highCoef=1,dcCoef=1;
     float lp=0,lo=0,hi=0,dc=0,lfo=0,lfoStep=0,eqLow=1,eqMid=1,eqHigh=1,modGain=1;
     int control=0, current=-1, count=0;
-    std::array<int,128> held{}, velocity{};
+    std::array<int,128> held{}, velocity{}, presses{};
+    float lastOut=0, transitionFrom=0;
+    int transitionLeft=0, transitionLength=1;
     bool samplePlaying=false;
+    bool userLayerLoaded=false;
     float lampBrightness=0, lampPulse=0;
     int lampHold=0;
     static mpc::PluginInfo info() {
         mpc::PluginInfo i; i.name="Trunk Candy";i.vendor="FlppaWave";i.uniqueId=MPC_FOURCC('T','k','8','S');
-        i.version=2400;i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
+        i.version=2500;i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     float pole(float hz) const {return 1-std::exp(-kTwoPi*std::min(hz,sr*.45f)/sr);}
     void loadLayer() {
@@ -111,13 +114,13 @@ class SubEra808 : public mpc::Plugin {
             size_t n=std::fread(bytes.data(),1,bytes.size(),f);std::fclose(f);
             if(n<bytes.size()) {
                 bytes.resize(n);::dsp::WavData wav;
-                if(::dsp::parseWav(bytes,wav)&&wav.sampleRate>=8000&&wav.sampleRate<=192000&&wav.numFrames()<=wav.sampleRate*4&&wav.numChannels()<=2) {
+                if(::dsp::parseWav(bytes,wav)&&wav.numFrames()>=2&&wav.numChannels()>=1&&wav.sampleRate>=8000&&wav.sampleRate<=192000&&wav.numFrames()<=wav.sampleRate*4&&wav.numChannels()<=2) {
                     sampleRate=static_cast<float>(wav.sampleRate); sample.resize(wav.numFrames());
                     for(size_t j=0;j<sample.size();++j) {
                         float x=wav.channels[0][j];if(wav.numChannels()==2)x=.5f*x+.5f*wav.channels[1][j];
                         sample[j]=std::isfinite(x)?std::clamp(x,-1.f,1.f):0.f;
                     }
-                    return;
+                    userLayerLoaded=true;return;
                 }
             }
         }
@@ -136,9 +139,17 @@ class SubEra808 : public mpc::Plugin {
         osc[0].setWave(int(std::lround(p[Wave1])));osc[1].setWave(int(std::lround(p[Wave2])));osc[2].setWave(int(std::lround(p[Wave3])));
     }
     void forget(int note){for(int j=0;j<count;++j)if(held[j]==note){for(int k=j+1;k<count;++k)held[k-1]=held[k];--count;break;}}
+    void transition() {
+        transitionFrom=lastOut;transitionLeft=transitionLength;
+    }
     void noteOn(int n,int v) {
         if(n<0||n>127||v<=0)return;
-        bool legato=count>0&&p[Glide]>0&&amp.isActive();
+        // Same-pitch overlaps retrigger, even when glide is enabled. Track paired
+        // note-offs so an earlier overlapping note cannot silence a newer one.
+        bool repeat=presses[n]>0;
+        bool legato=count>0&&!repeat&&p[Glide]>0&&amp.isActive()&&amp.level()>.0005f;
+        if(amp.isActive()&&!legato)transition();
+        presses[n]=std::min(presses[n]+1,1024);
         forget(n);held[count++]=n;velocity[n]=std::min(v,127);current=n;target=float(n);velTarget=.35f+.65f*velocity[n]/127.f;
         if(!amp.isActive()){for(auto& o:osc)o.resetPhase();sub.resetPhase();click.resetPhase();lp=lo=hi=dc=0;vel=velTarget;}
         if(!legato){pitch=target;amp.noteOn();sweep=p[Drop];clickEnv=1;click.resetPhase();samplePos=0;samplePlaying=true;}
@@ -147,7 +158,20 @@ class SubEra808 : public mpc::Plugin {
         lampPulse=std::max(lampPulse,(.35f+.65f*std::min(v,127)/127.f)*p[Level]*.01f);
         lampHold=std::max(1,int(sr*.075f));
     }
-    void noteOff(int n){forget(n);if(n!=current)return;if(count){current=held[count-1];target=float(current);velTarget=.35f+.65f*velocity[current]/127.f;}else{current=-1;amp.noteOff();}}
+    void noteOff(int n){
+        if(n<0||n>127||presses[n]==0)return;
+        if(--presses[n]>0)return;
+        forget(n);if(n!=current)return;
+        if(count){
+            current=held[count-1];target=float(current);velTarget=.35f+.65f*velocity[current]/127.f;
+            if(p[Glide]<=0||!amp.isActive()||amp.level()<=.0005f){
+                if(amp.isActive())transition();
+                pitch=target;amp.noteOn();sweep=p[Drop];clickEnv=1;click.resetPhase();
+                samplePos=0;samplePlaying=true;
+            }
+            control=0;
+        }else{current=-1;amp.noteOff();}
+    }
     float distort(float x) const {
         float d=p[Drive]*.01f,z=x*(1+7*d),y=x;
         switch(int(p[Mode]+.5f)){
@@ -211,10 +235,24 @@ class SubEra808 : public mpc::Plugin {
         if(getNormalised(LampActivity)!=v)setNormalised(LampActivity,v);
     }
     void render(mpc::ProcessContext& c,int a,int b){
-        for(int j=a;j<b;++j){float x=tick();for(int ch=0;ch<c.numOutputs;++ch)c.outputs[ch][j]=x;}
+        for(int j=a;j<b;++j){
+            float x=tick();
+            if(transitionLeft>0){
+                const float t=1.f-float(transitionLeft)/transitionLength;
+                x=transitionFrom*(1-t)+x*t;--transitionLeft;
+            }
+            lastOut=x;
+            for(int ch=0;ch<c.numOutputs;++ch)if(c.outputs[ch])c.outputs[ch][j]=x;
+        }
         advanceLamp(b-a);
     }
 public:
+    // The MPC queries parameter display text through its ordinary VST callback.
+    bool formatValue(int index,float plain,std::string& out) override {
+        if(index!=Layer)return false;
+        char buf[32];std::snprintf(buf,sizeof(buf),"%d%% %s",int(std::lround(plain)),userLayerLoaded?"WAV":"INT");
+        out=buf;return true;
+    }
     SubEra808():mpc::Plugin(info()){
         using namespace mpc;
         addParam(floatParam("level","Level",0,100,83,"%",0));
@@ -240,15 +278,15 @@ public:
         }
         loadLayer();
     }
-    void prepare(double rate,int) override {sr=std::isfinite(rate)?float(std::clamp(rate,8000.,192000.)):44100.f;for(auto& o:osc)o.setSampleRate(sr);sub.setSampleRate(sr);click.setSampleRate(sr);amp.setSampleRate(sr);smooth=onePoleCoeff(5,sr);settings();reset();}
-    void reset() override {amp.reset();count=0;current=-1;control=0;lp=lo=hi=dc=lfo=sweep=bend=clickEnv=0;gain=p[Level]*.01f;samplePlaying=false;lampBrightness=lampPulse=0;lampHold=0;publishLamp();}
+    void prepare(double rate,int) override {sr=std::isfinite(rate)?float(std::clamp(rate,8000.,192000.)):44100.f;for(auto& o:osc)o.setSampleRate(sr);sub.setSampleRate(sr);click.setSampleRate(sr);amp.setSampleRate(sr);smooth=onePoleCoeff(5,sr);transitionLength=std::max(1,int(sr*.002f));settings();reset();}
+    void reset() override {amp.reset();count=0;presses.fill(0);current=-1;control=0;lastOut=transitionFrom=0;transitionLeft=0;lp=lo=hi=dc=lfo=sweep=bend=clickEnv=0;gain=p[Level]*.01f;samplePlaying=false;lampBrightness=lampPulse=0;lampHold=0;publishLamp();}
     void process(mpc::ProcessContext& c) override {
         settings();int pos=0;
         for(int j=0;j<c.numMidiEvents;++j){const auto& e=c.midi[j];int at=std::clamp(e.sampleOffset,pos,c.numFrames);render(c,pos,at);pos=at;
             if(e.size<3)continue;
             if(e.isNoteOn())noteOn(e.note(),e.velocity());else if(e.isNoteOff())noteOff(e.note());
             else if(e.isController()&&e.controller()==120)reset();
-            else if(e.isAllNotesOff()){count=0;current=-1;amp.noteOff();}
+            else if(e.isAllNotesOff()){count=0;presses.fill(0);current=-1;amp.noteOff();}
             else if(e.isPitchBend()){bend=std::clamp(e.pitchBend()/8192.f,-1.f,1.f)*2;control=0;}
         }render(c,pos,c.numFrames);publishLamp();
     }

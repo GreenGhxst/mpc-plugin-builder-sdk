@@ -30,6 +30,12 @@ jobs:
         run: |
           c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/taillights.cpp -ldl -o /tmp/trunk-taillights
           /tmp/trunk-taillights
+      - name: Hardware corrective regression tests
+        run: |
+          c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/hardware.cpp -ldl -o /tmp/trunk-hardware
+          /tmp/trunk-hardware
+          c++ -std=c++17 -O2 -Iframework plugins/SubEra808/tests/user_wav.cpp -ldl -o /tmp/trunk-user-wav
+          MPC_PLUGIN_FOLDER=/tmp/trunk-candy-layer-test /tmp/trunk-user-wav
       - name: Run native MPC host simulation
         run: .sdk-tools/host_sim plugins/SubEra808/build/native/trunk-candy.so test --notes 36,43,48 --seconds 3 --wav plugins/SubEra808/build/test.wav
       - name: Render all 60 factory audio previews
@@ -43,16 +49,16 @@ jobs:
           cd plugins/SubEra808
           sha256sum -c reference/SHA256SUMS
           mkdir -p build/reference-edition
-          python reference/trunk_reference_skin.py reference/approved-reference.jpg dist/trunk-candy-2.4.0-mpc.zip build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
+          python reference/trunk_reference_skin.py reference/approved-reference.jpg dist/trunk-candy-2.5.0-mpc.zip build/reference-edition/Trunk-Candy-v2.5-reference-edition-MPC.zip build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
       - name: Validate final reference skin with SDK
         run: |
-          python -m zipfile -e plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip plugins/SubEra808/build/reference-edition/unpacked
+          python -m zipfile -e plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.5-reference-edition-MPC.zip plugins/SubEra808/build/reference-edition/unpacked
           python tools/validate.py "plugins/SubEra808/build/reference-edition/unpacked/FlppaWave - VST - Trunk Candy" --params plugins/SubEra808/build/params.json
       - uses: actions/upload-artifact@v4
         with:
           name: trunk-candy-reference-edition-mpc
           path: |
-            plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.4-reference-edition-MPC.zip
+            plugins/SubEra808/build/reference-edition/Trunk-Candy-v2.5-reference-edition-MPC.zip
             plugins/SubEra808/build/reference-edition/Trunk-Candy-reference-dashboard-preview.png
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

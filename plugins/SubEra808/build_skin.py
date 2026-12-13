@@ -19,7 +19,7 @@ import gen_ui as g
 
 OUT = PROJECT / "skins"
 OUT.mkdir(exist_ok=True)
-FRAMES = 61
+FRAMES = 41
 W, H = 1280, 628
 GOLD = (218, 181, 115)
 AMBER = (255, 178, 44)
@@ -80,6 +80,9 @@ def background(page, controls):
         d.rounded_rectangle((x-4,y-4,x+g.SLOT_W+3,y+g.SLOT_H+3),radius=7,fill=(25,21,17),outline=(123,87,38),width=1)
         d.rounded_rectangle((x,y,x+g.SLOT_W-1,y+g.SLOT_H-1),radius=5,fill=(7,9,7),outline=(52,42,26),width=1)
         d.line((x+8,y+2,x+g.SLOT_W-9,y+2),fill=(77,59,31))
+    if page=="TRUNK":
+        d.text((640,390),"LAYER: INT = INTERNAL   /   WAV = USER FILE",font=font(18),fill=AMBER,anchor="mt")
+        d.text((640,416),"Copy Content/Layer.wav and reopen instrument",font=font(16),fill=GOLD,anchor="mt")
     # Empty lower area on sparse pages gets a static rear-car emblem, not simulated controls.
     used_rows=(slots+3)//4
     if page=="BASS":
@@ -249,8 +252,9 @@ def make_skin():
         raise KeyError(key)
     page_data=get(tui,"pageData")
     defs=get(get(page_data,"componentDefinitions"),"localComponentDefinitions")
-    gauge_def=g.knob_component(style,"knob overlay",("gauge.png",FRAMES,90),FRAMES,False)
+    gauge_def=g.slider_component(style,"knob overlay")
     defs.append(g.obj(("key","dashGauge"),("value",gauge_def)))
+    defs.append(g.obj(("key","nativeDriveMode"),("value",g.slider_component(style,"menu overlay"))))
     gauge_names={"Drive","Cutoff","Level","Sub Level","Harmonics","LFO Amp","Pitch Drop"}
     bound=set()
     for tab,pg in zip(get(page_data,"tabs"),pages):
@@ -260,6 +264,8 @@ def make_skin():
             name=get(cd,"name")
             if name in gauge_names:
                 setkey(cd,"type","dashGauge")
+            elif name=="Drive Mode":
+                setkey(cd,"type","nativeDriveMode")
         if pg.name=="BASS":
             activity=next(p for p in params if p.name=="Bass Activity")
             assert activity.index==31

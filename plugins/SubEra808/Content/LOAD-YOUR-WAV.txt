@@ -1,0 +1,3 @@
+TRUNK CANDY USER SAMPLE SLOT
+
+Copy a mono/stereo PCM WAV named exactly Layer.wav into this Content folder. Use root MIDI note 36 (C2), 8–192 kHz, up to 4 seconds and less than 4 MiB. Remove and re-add the instrument (or restart MPC) after copying. TRUNK > Layer Level: WAV means the user file loaded; INT means the original internal transient. Raise Layer Level to hear the sample. No supported native file-picker action is documented by the SDK. Back up any existing Layer.wav before replacing it.
