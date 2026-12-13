@@ -1,8 +1,8 @@
-# Trunk Candy by FlppaWave v2.2 — development source
+# Trunk Candy by FlppaWave v2.3 — development source
 
 Native standalone MPC instrument for MPC OS 3.10.1+ with External Plugin Support enabled. Manufacturer FlppaWave; UID Tk8S retained for continuity. This changes the MPC installation folder and displayed vendor/name; old development projects may need to reselect the instrument. Original genre-inspired synthesis; no samples from commercial music or copied Initial Audio assets.
 
-60 built-in programs (15 per era, 1986–1995, 1996–2005, 2006–2015, 2016–2026). Programs 1–32 retain their original order; new programs 33–60 are appended in era order. Three selectable oscillators, octave-down sine sub, note-priority glide, ADSR, pitch drop, harmonics, sample layer, LFO amplitude/pitch, six drive modes, lowpass and three-band EQ. Native program selector and six dashboard Q-Link pages with original walnut-grain, stitched dark leather and gold-trim background artwork (BASS, SLIDE, SHAPE, DRIVE, TONE, TRUNK).
+60 built-in programs (15 per era, 1986–1995, 1996–2005, 2006–2015, 2016–2026). Programs 1–32 retain their original order; new programs 33–60 are appended in era order. Three selectable oscillators, octave-down sine sub, note-priority glide, ADSR, pitch drop, harmonics, sample layer, LFO amplitude/pitch, six drive modes, lowpass and three-band EQ. Native program selector and six custom radio/dashboard Q-Link pages (BASS, SLIDE, SHAPE, DRIVE, TONE, TRUNK), with walnut end caps from the approved concept, brushed champagne radio grille, live amber parameter text, 61-frame segmented green parameter gauges and machined gold controls. The BASS tab is a 16-control dashboard. The gauges represent parameter position, not audio output telemetry.
 
 The sample layer defaults to an original generated kick transient. To use your own sample, put a short mono/stereo WAV rooted at MIDI 36 (C2) in the installed plugin's Content/Layer.wav and reopen the instrument. Max 4 MiB and 4 seconds, 8–192 kHz; invalid/missing files fall back to the original transient. No on-device file picker. Only use samples you have permission to use.
 
@@ -10,6 +10,9 @@ Live waveform visualization and external sidechain routing are not implemented: 
 
 Build from SDK root:
 ```sh
+python -m pip install Pillow==11.3.0
+python tools/build.py plugins/SubEra808 --target native
+python plugins/SubEra808/build_skin.py
 python tools/build.py plugins/SubEra808
 .sdk-tools/host_sim plugins/SubEra808/build/native/trunk-candy.so test --seconds 3 --wav plugins/SubEra808/build/test.wav
 python tools/package.py plugins/SubEra808

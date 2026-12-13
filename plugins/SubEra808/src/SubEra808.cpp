@@ -94,7 +94,7 @@ class SubEra808 : public mpc::Plugin {
     bool samplePlaying=false;
     static mpc::PluginInfo info() {
         mpc::PluginInfo i; i.name="Trunk Candy";i.vendor="FlppaWave";i.uniqueId=MPC_FOURCC('T','k','8','S');
-        i.version=2200;i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
+        i.version=2300;i.isInstrument=true;i.numInputs=0;i.numOutputs=2;return i;
     }
     float pole(float hz) const {return 1-std::exp(-kTwoPi*std::min(hz,sr*.45f)/sr);}
     void loadLayer() {

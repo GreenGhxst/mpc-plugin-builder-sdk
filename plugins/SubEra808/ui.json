@@ -4,10 +4,10 @@
     "accent": "ffd9b365"
   },
   "style": {
-    "background": "ff191311",
-    "accent": "ffd9b365",
-    "text": "fff8eedc",
-    "muted": "ffc1a585"
+    "background": "ff0a0908",
+    "accent": "ffffb338",
+    "text": "ffffb938",
+    "muted": "ffead5aa"
   },
   "qlinkGroups": "rows",
   "pages": [
@@ -15,6 +15,39 @@
       "name": "BASS",
       "background": "dashboard.png",
       "controls": [
+        {
+          "param": "Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Cutoff",
+          "widget": "knob"
+        },
+        {
+          "param": "Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Sub Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Tune",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Glide",
+          "widget": "knob"
+        },
+        {
+          "param": "Pitch Drop",
+          "widget": "knob"
+        },
+        {
+          "param": "Decay",
+          "widget": "fader"
+        },
         {
           "param": "Osc1 Wave",
           "widget": "knob",
@@ -51,30 +84,7 @@
           "param": "Osc3 Tune",
           "widget": "knob",
           "polarity": "bipolar"
-        },
-        {
-          "param": "Sub Level",
-          "widget": "fader"
-        },
-        {
-          "param": "Level",
-          "widget": "fader"
-        },
-        "empty",
-        "empty",
-        {
-          "widget": "text",
-          "text": "TRUNK CANDY"
-        },
-        {
-          "widget": "text",
-          "text": "FlppaWave"
-        },
-        {
-          "widget": "text",
-          "text": "60 FACTORY SOUNDS"
-        },
-        "empty"
+        }
       ]
     },
     {
@@ -99,18 +109,24 @@
           "widget": "knob"
         },
         {
-          "widget": "text",
-          "text": "TRUNK CANDY"
+          "param": "Osc2 Tune",
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
-          "widget": "text",
-          "text": "FlppaWave"
+          "param": "Osc3 Tune",
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
-          "widget": "text",
-          "text": "60 FACTORY SOUNDS"
+          "param": "Layer Tune",
+          "widget": "knob",
+          "polarity": "bipolar"
         },
-        "empty"
+        {
+          "param": "LFO Pitch",
+          "widget": "knob"
+        }
       ]
     },
     {
@@ -140,22 +156,7 @@
         {
           "param": "Level",
           "widget": "fader"
-        },
-        "empty",
-        "empty",
-        {
-          "widget": "text",
-          "text": "TRUNK CANDY"
-        },
-        {
-          "widget": "text",
-          "text": "FlppaWave"
-        },
-        {
-          "widget": "text",
-          "text": "60 FACTORY SOUNDS"
-        },
-        "empty"
+        }
       ]
     },
     {
@@ -180,18 +181,21 @@
           "widget": "fader"
         },
         {
-          "widget": "text",
-          "text": "TRUNK CANDY"
+          "param": "Osc1 Level",
+          "widget": "fader"
         },
         {
-          "widget": "text",
-          "text": "FlppaWave"
+          "param": "Osc2 Level",
+          "widget": "fader"
         },
         {
-          "widget": "text",
-          "text": "60 FACTORY SOUNDS"
+          "param": "Osc3 Level",
+          "widget": "fader"
         },
-        "empty"
+        {
+          "param": "Sub Level",
+          "widget": "fader"
+        }
       ]
     },
     {
@@ -218,18 +222,9 @@
           "polarity": "bipolar"
         },
         {
-          "widget": "text",
-          "text": "TRUNK CANDY"
-        },
-        {
-          "widget": "text",
-          "text": "FlppaWave"
-        },
-        {
-          "widget": "text",
-          "text": "60 FACTORY SOUNDS"
-        },
-        "empty"
+          "param": "Level",
+          "widget": "fader"
+        }
       ]
     },
     {
@@ -257,22 +252,10 @@
           "param": "LFO Pitch",
           "widget": "knob"
         },
-        "empty",
-        "empty",
-        "empty",
         {
-          "widget": "text",
-          "text": "TRUNK CANDY"
-        },
-        {
-          "widget": "text",
-          "text": "FlppaWave"
-        },
-        {
-          "widget": "text",
-          "text": "60 FACTORY SOUNDS"
-        },
-        "empty"
+          "param": "Sub Level",
+          "widget": "fader"
+        }
       ]
     }
   ]
