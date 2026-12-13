@@ -1,0 +1,175 @@
+{
+  "kit": "amber",
+  "qlinkGroups": "rows",
+  "pages": [
+    {
+      "name": "SYNTH",
+      "controls": [
+        {
+          "param": "Osc1 Wave",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Osc1 Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Osc2 Wave",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Osc2 Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Osc2 Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Osc3 Wave",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Osc3 Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Osc3 Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Sub Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Harmonics",
+          "widget": "knob"
+        },
+        {
+          "param": "Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Glide",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "SHAPE",
+      "controls": [
+        {
+          "param": "Attack",
+          "widget": "fader"
+        },
+        {
+          "param": "Decay",
+          "widget": "fader"
+        },
+        {
+          "param": "Sustain",
+          "widget": "fader"
+        },
+        {
+          "param": "Release",
+          "widget": "fader"
+        },
+        {
+          "param": "Pitch Drop",
+          "widget": "knob"
+        },
+        {
+          "param": "Drop Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Click",
+          "widget": "knob"
+        },
+        {
+          "param": "Level",
+          "widget": "fader"
+        }
+      ]
+    },
+    {
+      "name": "SAMPLER",
+      "controls": [
+        {
+          "param": "Layer Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Layer Tune",
+          "widget": "knob"
+        },
+        {
+          "widget": "empty"
+        },
+        {
+          "widget": "empty"
+        }
+      ]
+    },
+    {
+      "name": "MOD",
+      "controls": [
+        {
+          "param": "LFO Rate",
+          "widget": "knob"
+        },
+        {
+          "param": "LFO Amp",
+          "widget": "knob"
+        },
+        {
+          "param": "LFO Pitch",
+          "widget": "knob"
+        },
+        {
+          "widget": "empty"
+        }
+      ]
+    },
+    {
+      "name": "FX",
+      "controls": [
+        {
+          "param": "Drive Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Cutoff",
+          "widget": "knob"
+        },
+        {
+          "param": "Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Low EQ",
+          "widget": "knob"
+        },
+        {
+          "param": "Mid EQ",
+          "widget": "knob"
+        },
+        {
+          "param": "High EQ",
+          "widget": "knob"
+        },
+        {
+          "widget": "empty"
+        }
+      ]
+    }
+  ]
+}

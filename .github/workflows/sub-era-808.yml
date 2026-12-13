@@ -1,0 +1,29 @@
+name: SUB ERA 808 MPC build
+on:
+  push:
+    branches: [sub-era-808-v2]
+    paths: ['plugins/SubEra808/**', '.github/workflows/sub-era-808.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build both MPC architectures and validate
+        run: python tools/build.py plugins/SubEra808
+      - name: Run native MPC host simulation
+        run: .sdk-tools/host_sim plugins/SubEra808/build/native/sub-era-808.so test --seconds 3 --wav plugins/SubEra808/build/test.wav
+      - name: Package
+        run: python tools/package.py plugins/SubEra808
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sub-era-808-mpc
+          path: |
+            plugins/SubEra808/dist/*.zip
+            plugins/SubEra808/build/test.wav
+          if-no-files-found: error

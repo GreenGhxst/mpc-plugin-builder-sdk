@@ -1,0 +1,15 @@
+{
+  "name": "SUB ERA 808",
+  "manufacturer": "TK",
+  "version": "2.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Tk8S",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/sub-era-808-arm32.so",
+  "file64": "VST/sub-era-808-arm64.so",
+  "description": "Monophonic three-oscillator 808 synthesizer with sub, sample layer, modulation, six drive modes, EQ and 32 original factory programs.",
+  "license": "MIT"
+}
