@@ -1,0 +1,60 @@
+name: Build HeadCrack! MPC Plugin
+
+on:
+  push:
+    paths:
+      - 'plugins/HeadCrack!/**'
+      - '.github/workflows/build-headcrack.yml'
+  pull_request:
+    paths:
+      - 'plugins/HeadCrack!/**'
+      - '.github/workflows/build-headcrack.yml'
+  workflow_dispatch:
+
+jobs:
+  build-mpc:
+    name: Build MPC (ARM32 + ARM64) & Package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build HeadCrack! (native, arm32, arm64, skins, validate)
+        shell: bash
+        run: |
+          set -e
+          python3 tools/build.py 'plugins/HeadCrack!'
+
+      - name: Run MPC host simulator tests
+        shell: bash
+        run: |
+          set -e
+          .sdk-tools/host_sim 'plugins/HeadCrack!/build/native/headcrack-.so' test \
+            --notes 36,37,38,39,40,41,42,43 \
+            --seconds 4 \
+            --wav 'plugins/HeadCrack!/build/headcrack-test.wav'
+
+      - name: Package MPC zip
+        shell: bash
+        run: |
+          set -e
+          python3 tools/package.py 'plugins/HeadCrack!'
+
+      - name: Upload MPC Plugin Zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeadCrack-MPC-Plugin
+          path: 'plugins/HeadCrack!/dist/*.zip'
+          if-no-files-found: error
+
+      - name: Upload Host-Sim Test WAV
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeadCrack-Test-Audio
+          path: 'plugins/HeadCrack!/build/headcrack-test.wav'
+          if-no-files-found: warn
