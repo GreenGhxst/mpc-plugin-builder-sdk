@@ -1,0 +1,81 @@
+{
+  "kit": "amber",
+  "qlinkGroups": "rows",
+  "style": {
+    "background": "ff181615"
+  },
+  "pages": [
+    {
+      "name": "MAIN",
+      "controls": [
+        { "param": "Kit",         "widget": "knob",  "overlay": "menu" },
+        { "param": "Punch",       "widget": "knob" },
+        { "param": "Grit",        "widget": "knob" },
+        { "param": "Master",      "widget": "fader" },
+
+        { "param": "Tone",        "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Dust",        "widget": "knob" },
+        { "param": "Dice Roll",   "widget": "knob" },
+        { "param": "Comp",        "widget": "knob" },
+
+        { "param": "Kit Tune",    "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Tightness",   "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Width",       "widget": "knob" },
+        { "param": "Routing",     "widget": "switch" },
+
+        { "param": "Kick Level",  "widget": "fader" },
+        { "param": "Snare Level", "widget": "fader" },
+        { "param": "CHat Level",  "widget": "fader" },
+        { "param": "Dice Level",  "widget": "fader" }
+      ]
+    },
+    {
+      "name": "KIT A",
+      "controls": [
+        { "param": "Kick Tune",   "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Kick Decay",  "widget": "knob" },
+        { "param": "Kick Snap",   "widget": "knob" },
+        { "param": "Kick Level",  "widget": "fader" },
+
+        { "param": "Snare Tune",  "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Snare Decay", "widget": "knob" },
+        { "param": "Snare Wire",  "widget": "knob" },
+        { "param": "Snare Level", "widget": "fader" },
+
+        { "param": "Rim Tune",    "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Rim Decay",   "widget": "knob" },
+        { "param": "Rim Tone",    "widget": "knob" },
+        { "param": "Rim Level",   "widget": "fader" },
+
+        { "param": "Clap Tune",   "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Clap Decay",  "widget": "knob" },
+        { "param": "Clap Spread", "widget": "knob" },
+        { "param": "Clap Level",  "widget": "fader" }
+      ]
+    },
+    {
+      "name": "KIT B",
+      "controls": [
+        { "param": "CHat Tune",   "widget": "knob",  "polarity": "bipolar" },
+        { "param": "CHat Decay",  "widget": "knob" },
+        { "param": "CHat Tone",   "widget": "knob" },
+        { "param": "CHat Level",  "widget": "fader" },
+
+        { "param": "OHat Tune",   "widget": "knob",  "polarity": "bipolar" },
+        { "param": "OHat Decay",  "widget": "knob" },
+        { "param": "OHat Tone",   "widget": "knob" },
+        { "param": "OHat Level",  "widget": "fader" },
+
+        { "param": "Tom Tune",    "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Tom Decay",   "widget": "knob" },
+        { "param": "Tom Punch",   "widget": "knob" },
+        { "param": "Tom Level",   "widget": "fader" },
+
+        { "param": "Dice Tune",   "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Dice Decay",  "widget": "knob" },
+        { "param": "Dice Shake",  "widget": "knob" },
+        { "param": "Dice Level",  "widget": "fader" }
+      ]
+    }
+  ]
+}

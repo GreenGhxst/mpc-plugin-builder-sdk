@@ -1,0 +1,17 @@
+{
+  "name": "HeadCrack!",
+  "manufacturer": "FlippaWave",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Ftxf",
+  "numInputs": 0,
+  "numOutputs": 4,
+  "category": "Drums",
+  "file32": "VST/headcrack--arm32.so",
+  "file64": "VST/headcrack--arm64.so",
+  "description": "HeadCrack!: 10 Cee-Lo inspired Boom Bap drum kits with SP-style grit, bus punch, vinyl dust, and dice-roll humanization.",
+  "author": "FlippaWave",
+  "url": "",
+  "license": "MIT"
+}
