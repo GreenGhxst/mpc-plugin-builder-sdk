@@ -85,6 +85,31 @@
         { "param": "Dice Shake",  "widget": "knob" },
         { "param": "Dice Level",  "widget": "fader" }
       ]
+    },
+    {
+      "name": "SAMPLER",
+      "background": "bg_sampler.png",
+      "controls": [
+        { "param": "Sampler",     "widget": "switch" },
+        { "param": "45 RPM",      "widget": "switch" },
+        { "param": "DAC LP",      "widget": "knob" },
+        { "param": "DAC Reso",    "widget": "knob" },
+
+        { "param": "303 Pump",    "widget": "knob" },
+        { "param": "Flutter",     "widget": "knob" },
+        { "param": "Dust",        "widget": "knob" },
+        { "param": "Grit",        "widget": "knob" },
+
+        { "param": "Break Lyr",   "widget": "knob" },
+        { "param": "Pocket",      "widget": "knob" },
+        { "param": "Bass Cut",    "widget": "knob" },
+        { "param": "Dice Roll",   "widget": "knob" },
+
+        { "param": "Punch",       "widget": "knob" },
+        { "param": "Comp",        "widget": "knob" },
+        { "param": "Tone",        "widget": "knob",  "polarity": "bipolar" },
+        { "param": "Master",      "widget": "fader" }
+      ]
     }
   ]
 }
