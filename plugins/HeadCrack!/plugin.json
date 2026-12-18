@@ -1,7 +1,7 @@
 {
   "name": "HeadCrack!",
   "manufacturer": "FlippaWave",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "format": "vst2",
   "kind": "instrument",
   "uid": "Ftxf",
@@ -10,7 +10,7 @@
   "category": "Drums",
   "file32": "VST/headcrack--arm32.so",
   "file64": "VST/headcrack--arm64.so",
-  "description": "HeadCrack!: 10 Cee-Lo inspired Boom Bap drum kits with SP-style grit, bus punch, vinyl dust, and dice-roll humanization.",
+  "description": "HeadCrack!: 10 Cee-Lo Boom Bap drum kits with SP-1200/MPC60/MPC3000/SP-303 hardware emulation, 45 RPM aliasing, 303 Vinyl Sim pump, break-room layer, and NYC street UI.",
   "author": "FlippaWave",
   "url": "",
   "license": "MIT"
