@@ -1,12 +1,19 @@
 {
-  "kit": "amber",
+  "kit": {
+    "theme": "mpc-red",
+    "accent": "ffe02828"
+  },
   "qlinkGroups": "rows",
   "style": {
-    "background": "ff181615"
+    "background": "ff121111",
+    "accent": "fff2b129",
+    "text": "fff7f2e6",
+    "muted": "ffb0a79c"
   },
   "pages": [
     {
       "name": "MAIN",
+      "background": "bg_main.png",
       "controls": [
         { "param": "Kit",         "widget": "knob",  "overlay": "menu" },
         { "param": "Punch",       "widget": "knob" },
@@ -31,6 +38,7 @@
     },
     {
       "name": "KIT A",
+      "background": "bg_kit_a.png",
       "controls": [
         { "param": "Kick Tune",   "widget": "knob",  "polarity": "bipolar" },
         { "param": "Kick Decay",  "widget": "knob" },
@@ -55,6 +63,7 @@
     },
     {
       "name": "KIT B",
+      "background": "bg_kit_b.png",
       "controls": [
         { "param": "CHat Tune",   "widget": "knob",  "polarity": "bipolar" },
         { "param": "CHat Decay",  "widget": "knob" },
