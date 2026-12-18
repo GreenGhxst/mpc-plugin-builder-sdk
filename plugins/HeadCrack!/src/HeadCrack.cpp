@@ -289,7 +289,7 @@ private:
         info.name         = "HeadCrack!";
         info.vendor       = "FlippaWave";
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 1000;
+        info.version      = 1100;
         info.isInstrument = true;
         info.numInputs    = 0;
         info.numOutputs   = 4;
