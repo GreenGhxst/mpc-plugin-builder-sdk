@@ -1,0 +1,103 @@
+name: Release HeadCrack! MPC Plugin
+
+on:
+  push:
+    tags:
+      - 'headcrack-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. headcrack-v1.0.0)'
+        required: true
+        default: 'headcrack-v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release-mpc:
+    name: Build & Publish HeadCrack! Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build HeadCrack! (native, arm32, arm64, skins, validate)
+        shell: bash
+        run: |
+          set -e
+          python3 tools/build.py 'plugins/HeadCrack!'
+
+      - name: Run MPC host simulator tests
+        shell: bash
+        run: |
+          set -e
+          .sdk-tools/host_sim 'plugins/HeadCrack!/build/native/headcrack-.so' test \
+            --notes 36,37,38,39,40,41,42,43 \
+            --seconds 4 \
+            --wav 'plugins/HeadCrack!/build/headcrack-test.wav'
+
+      - name: Package MPC zip
+        shell: bash
+        run: |
+          set -e
+          python3 tools/package.py 'plugins/HeadCrack!'
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -e
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_TAG:-headcrack-v1.0.0}"
+          fi
+          VER="${TAG#headcrack-}"
+          ZIP_FILE=$(ls 'plugins/HeadCrack!/dist/'*.zip | head -n 1)
+          # Rename zip cleanly for user-friendly download (HeadCrack-v1.0.0-MPC.zip)
+          CLEAN_ZIP="plugins/HeadCrack!/dist/HeadCrack-${VER}-MPC.zip"
+          cp "$ZIP_FILE" "$CLEAN_ZIP"
+
+          NOTES=$(cat <<EOF
+          ## HeadCrack! ${VER} — by FlippaWave
+
+          **10 Cee-Lo inspired Boom Bap drum kits** for Akai MPC standalone hardware (includes both 32-bit ARM and 64-bit ARM binaries + amber touch UI skins).
+
+          ### How to Install on Your MPC
+          1. Click **\`HeadCrack-${VER}-MPC.zip\`** under **Assets** below to download and unzip it.
+          2. Copy the **\`FlippaWave - VST - HeadCrack!/\`** folder into **\`VST2 Plugins/\`** at the root of your MPC internal drive, SD card, or USB drive.
+          3. Requires **MPC OS 3.10.1 or later**.
+          4. On the MPC, turn on **Preferences → Enhancements (Beta) → Enable Enhancements** and **External Plugin Support**, then restart/rescan.
+          5. Load **HeadCrack!** from **External Plugins**.
+
+          ### Included 10 Cee-Lo Boom Bap Kits
+          - \`01 4-5-6 HeadCrack\` — Flagship dusty 90s NYC SP-1200 knock
+          - \`02 Trips 6-6-6\` — Heavy dark underground sub-punch & low snare
+          - \`03 1-2-3 Auto-Loss\` — Raw basement broken-tape 12-bit lo-fi crunch
+          - \`04 Point Six\` — Hard East Coast chest-thump & rim crack
+          - \`05 Point Five\` — Warm MPC60 / 3000 swing pocket
+          - \`06 Point Four\` — Dusty jazz-hop crate kit & bright ride-hats
+          - \`07 Fade The Pot\` — Grimy overdriven underground slap
+          - \`08 Side Bet\` — Dusty soul-chop pocket & flammy snare
+          - \`09 Corner Concrete\` — Street cypher bark & metallic perc
+          - \`10 Bankroll\` — Heavyweight studio boom bap
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$CLEAN_ZIP" 'plugins/HeadCrack!/build/headcrack-test.wav' --clobber
+          else
+            gh release create "$TAG" \
+              "$CLEAN_ZIP" \
+              'plugins/HeadCrack!/build/headcrack-test.wav' \
+              --title "HeadCrack! ${VER} — FlippaWave (Akai MPC VST2)" \
+              --notes "$NOTES"
+          fi
